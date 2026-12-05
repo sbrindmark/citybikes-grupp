@@ -46,4 +46,21 @@ public class TripServiceT4T5Tests : TripServiceTestBase
         Assert.Equal(EndTripResult.TripNotFound, result);
         Payments.Verify(p => p.Charge(It.IsAny<int>(), It.IsAny<decimal>()), Times.Never);
     }
+
+    // T5: misslyckad betalning sparar inte resan
+
+    [Fact]
+    public void EndTrip_PaymentFails_DoesNotSaveTrip()
+    {
+        Trip trip = GivenTrip();
+        GivenNow(TimeSpan.FromMinutes(10));
+        Payments.Setup(p => p.Charge(42, It.IsAny<decimal>())).Returns(false);
+
+        EndTripResult result = Service.EndTrip(1);
+
+        Assert.Equal(EndTripResult.PaymentFailed, result);
+        Trips.Verify(r => r.Save(It.IsAny<Trip>()), Times.Never);
+        Assert.Null(trip.EndedAtUtc);
+        Assert.Null(trip.Price);
+    }
 }
