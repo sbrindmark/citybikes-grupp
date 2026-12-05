@@ -36,8 +36,15 @@ Testplanen beskriver hur backend för CityBike (uthyrning av elcyklar) verifiera
 | Dold kodkvalitetsbrist (t.ex. i `TripLogger`) | Krasch eller tysta fel i drift | Statisk kodanalys |
 
 ## 6. GDPR
+Systemet behandlar personuppgifter: kundnamn, e-post, födelsedatum (åldersvalidering), kund-id kopplat till resor med tidpunkter, samt betalningar.
+- **Testdata:** tester använder endast påhittade uppgifter, aldrig riktiga kunders data.
+- **Åtkomstkontroll (art. 32):** `/api/admin/customers` kräver API-nyckel, vilket verifieras med integrationstest. Nyckeln är hårdkodad i koden och ska flyttas till säker konfiguration före drift.
+- **Uppgiftsminimering (art. 5):** endpoints ska bara returnera det som behövs. Admin-endpointen returnerar namn och bör granskas.
+- **Loggning:** `TripLogger` skriver kundnamn i loggmeddelanden. Loggar med personuppgifter behöver begränsas och gallras.
 
 ## 7. CE och Cyber Resilience Act
+- **CE-märkning:** elcykeln och dess lås omfattas av bland annat maskindirektivet/maskinförordningen (elcyklar enligt EN 15194), EMC-direktivet och, om låset styrs trådlöst, radioutrustningsdirektivet (RED). Backend testas inte mot hårdvaran, men upplåsning via `IUnlockClient` är den punkt där mjukvaran styr produkten och testas därför med mock.
+- **Cyber Resilience Act (CRA):** cykel med uppkopplat lås och tillhörande backend är en produkt med digitala element. Relevanta krav: inga standardlösenord eller hårdkodade nycklar (jfr API-nyckeln ovan), skydd mot obehörig åtkomst, hantering och rapportering av sårbarheter samt säkerhetsuppdateringar. Statisk kodanalys och åtkomsttester mot API:t är gruppens bidrag till detta.
 
 ## 8. Start- och slutkriterier
 - **Start:** koden bygger och `main` är uppdaterad (`git pull`) innan ny gren skapas.
