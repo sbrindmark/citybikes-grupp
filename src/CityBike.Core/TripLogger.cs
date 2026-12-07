@@ -1,31 +1,25 @@
+using System.Globalization;
+
 namespace CityBike.Core;
 
 public class TripLogger
 {
-    public string LastMessage = "";
+    public string LastMessage { get; private set; } = "";
 
     public string Describe(string? customerName, int seconds)
     {
-        int unused = 5;
-        string name = customerName.Trim();
-        LastMessage = string.Format("{0} cyklade i {1} sekunder", name, seconds);
+        string name = customerName?.Trim() ?? "Okänd kund";
+        LastMessage = string.Format(CultureInfo.InvariantCulture, "{0} cyklade i {1} sekunder", name, seconds);
         return LastMessage;
     }
 
-    public int ParseSeconds(string text)
+    public static int ParseSeconds(string text)
     {
-        try
-        {
-            return int.Parse(text);
-        }
-        catch (Exception)
-        {
-            return 0;
-        }
+        return int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int seconds) ? seconds : 0;
     }
 
-    public void Fail()
+    public static void Fail()
     {
-        throw new Exception("Något gick fel");
+        throw new InvalidOperationException("Något gick fel");
     }
 }
