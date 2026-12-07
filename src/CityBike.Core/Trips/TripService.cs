@@ -34,6 +34,11 @@ public class TripService
         }
 
         DateTime now = _clock.UtcNow;
+        //kontrollera att endtime inte är innan starttime
+        if (now < trip.StartedAtUtc)
+        {
+            return EndTripResult.InvalidTrip;
+        }
         int seconds = (int)(now - trip.StartedAtUtc).TotalSeconds;
         decimal price = _priceCalculator.Calculate(seconds);
 
