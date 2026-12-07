@@ -23,3 +23,15 @@
 **Åtgärd:** En kontroll (Guard Clause) lades till i `TripService` som returnerar `InvalidTrip` om sluttiden är före starttiden. Resan lämnas orörd och kunden debiteras inte.
 
 **Verifiering:** T6 var rött före åtgärden och är grönt efter. Testet verifierar även att resan inte avslutas eller sparas och att kunden inte debiteras.
+
+## Fynd 3: Sekundbråk avrundades nedåt (TripService)
+
+**Hittat av:** T3 (`TripServiceT3Tests.EndTrip_FractionalSeconds_RoundsUpToStartedMinute`)
+
+**Beskrivning:** `TripService.EndTrip` räknade ut resans längd med `(int)(now - trip.StartedAtUtc).TotalSeconds`. Omvandlingen till heltal kapade bort sekundbråket, så en resa på 0,5 sekunder räknades som 0 sekunder och en resa på 60,5 sekunder som 60 sekunder.
+
+**Konsekvens:** Kunden debiterades för en minut för lite när resan gick in i en ny minut med mindre än en hel sekund. En resa på 0,5 sekunder kostade 10 kr i stället för 12,50 kr, och en resa på 60,5 sekunder kostade 12,50 kr i stället för 15 kr. Det strider mot P2, där varje påbörjad minut ska räknas.
+
+**Åtgärd:** Resans längd avrundas nu uppåt till hela sekunder med `Math.Ceiling` innan den skickas till `PriceCalculator`.
+
+**Verifiering:** T3-testerna för 0,5 och 60,5 sekunder var röda före åtgärden och är gröna efter. Testerna för hela sekunder (0, 59, 60, 61 och 1080) är fortsatt gröna, och hela testsviten går igenom (56 tester).
