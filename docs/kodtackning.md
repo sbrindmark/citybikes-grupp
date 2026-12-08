@@ -28,6 +28,8 @@ dotnet test tests/CityBike.Tests --collect:"XPlat Code Coverage"
 | Line coverage      | 82,85 % | 88,76 % |
 | Branch coverage    | 96,42 % | 98,27 % |
 
+Uppdatering 7 december: på nuvarande main (56 tester, alla gröna) är line coverage 91,3 % och branch coverage 89,1 %, mätt med samma kommando.
+
 ## Tillagda tester
 
 - T6 – sluttid före starttid.
