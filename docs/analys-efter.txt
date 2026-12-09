@@ -1,0 +1,33 @@
+Statisk kodanalys – efter åtgärder (nuvarande main, 9eeae54)
+Inställningar: Directory.Build.props (AnalysisLevel=latest-recommended, EnforceCodeStyleInBuild=true) och .editorconfig
+Kommando per projekt: dotnet build --no-incremental <projekt>
+
+=== src/CityBike.Core
+src/CityBike.Core/AgeValidator.cs(7,17): warning CA1822: Member 'IsAdult' does not access instance data and can be marked as static
+src/CityBike.Core/EmailValidator.cs(5,17): warning CA1822: Member 'IsValid' does not access instance data and can be marked as static
+src/CityBike.Core/PriceCalculator.cs(9,20): warning CA1822: Member 'Calculate' does not access instance data and can be marked as static
+src/CityBike.Core/ReceiptHelper.cs(59,41): warning CA1847: Use 'string.Contains(char)' instead of 'string.Contains(string)' when searching for a single character
+src/CityBike.Core/ReceiptHelper.cs(7,19): warning CA1822: Member 'Make' does not access instance data and can be marked as static
+Varningar: 5
+
+=== src/CityBike.Api
+src/CityBike.Api/Program.cs(37,23): warning CA1861: Prefer 'static readonly' fields over constant array arguments if the called method is called repeatedly and is not mutating the passed array
+Varningar: 1
+
+=== tests/CityBike.Tests
+tests/CityBike.Tests/TripServiceTestBase.cs(10,32): warning CA1051: Do not declare visible instance fields
+tests/CityBike.Tests/TripServiceTestBase.cs(7,42): warning CA1051: Do not declare visible instance fields
+tests/CityBike.Tests/TripServiceTestBase.cs(8,41): warning CA1051: Do not declare visible instance fields
+tests/CityBike.Tests/TripServiceTestBase.cs(9,33): warning CA1051: Do not declare visible instance fields
+Varningar: 4
+
+=== tests/CityBike.Api.Tests
+Varningar: 0
+
+Totalt antal varningar: 10
+
+=== Beroenden: dotnet list <projekt> package --vulnerable --include-transitive
+The given project `CityBike.Core` has no vulnerable packages given the current sources.
+The given project `CityBike.Api` has no vulnerable packages given the current sources.
+The given project `CityBike.Tests` has no vulnerable packages given the current sources.
+The given project `CityBike.Api.Tests` has no vulnerable packages given the current sources.
