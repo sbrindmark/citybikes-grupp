@@ -49,5 +49,18 @@ Alla tio varningar i `TripLogger` är åtgärdade. De tio som återstår är gra
 | CA1861 | `CityBike.Api/Program.cs` | Kundlistan i admin-endpointen är hårdkodad testdata. Endpointen anropas sällan, så att flytta arrayen till ett statiskt fält ger ingen märkbar vinst. |
 | CA1707 | Testprojekten | Avstängd i `.editorconfig`. Understreck i testnamn, som `Metod_Scenario_Förväntat`, är xUnits namnkonvention och gör testnamnen läsbara. |
 
+## Beroenden
+Projektens NuGet-paket kontrollerades mot kända sårbarheter med:
+
+    dotnet list src/CityBike.Core package --vulnerable
+    dotnet list src/CityBike.Api package --vulnerable
+
+Resultat:
+
+    The given project `CityBike.Core` has no vulnerable packages given the current sources.
+    The given project `CityBike.Api` has no vulnerable packages given the current sources.
+
+Inga sårbara paket hittades. Kontrollen gjordes mot källan https://api.nuget.org/v3/index.json.
+
 ## Slutsats
 Kodanalysen hittade tio problem i `TripLogger`, bland annat en möjlig krasch vid `null` och för breda undantag. Alla tio är åtgärdade. De tio varningar som återstår finns i andra delar av koden och är granskade och medvetet lämnade med motivering.
