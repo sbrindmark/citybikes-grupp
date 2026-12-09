@@ -68,7 +68,17 @@ De tio kvarvarande varningarna är granskade och medvetet lämnade:
 
 ## Beroenden
 
-Kontrollerat med `dotnet list <projekt> package --vulnerable --include-transitive` (resultat sist i [`analys-efter.txt`](analys-efter.txt)). **Inga kända sårbarheter** i något projekt, varken i direkta eller transitiva paket.
+Kända sårbarheter i NuGet-paketen kontrollerades för backend-projekten:
+
+```
+> dotnet list src/CityBike.Core package --vulnerable
+The given project `CityBike.Core` has no vulnerable packages given the current sources.
+
+> dotnet list src/CityBike.Api package --vulnerable
+The given project `CityBike.Api` has no vulnerable packages given the current sources.
+```
+
+Även testprojekten och transitiva paket kontrollerades med `--include-transitive` (resultat sist i [`analys-efter.txt`](analys-efter.txt)). **Inga kända sårbarheter** i något projekt.
 
 | Paket | Version | Används i |
 | --- | --- | --- |
