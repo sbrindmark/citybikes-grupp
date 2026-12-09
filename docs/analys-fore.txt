@@ -1,0 +1,37 @@
+Statisk kodanalys – före åtgärder (commit 13f0165: analysen påslagen, TripLogger ännu inte rättad)
+Inställningar: Directory.Build.props (AnalysisLevel=latest-recommended, EnforceCodeStyleInBuild=true) och .editorconfig
+Kommando per projekt: dotnet build --no-incremental <projekt>
+
+=== src/CityBike.Core
+src/CityBike.Core/AgeValidator.cs(7,17): warning CA1822: Member 'IsAdult' does not access instance data and can be marked as static
+src/CityBike.Core/EmailValidator.cs(5,17): warning CA1822: Member 'IsValid' does not access instance data and can be marked as static
+src/CityBike.Core/PriceCalculator.cs(9,20): warning CA1822: Member 'Calculate' does not access instance data and can be marked as static
+src/CityBike.Core/ReceiptHelper.cs(59,41): warning CA1847: Use 'string.Contains(char)' instead of 'string.Contains(string)' when searching for a single character
+src/CityBike.Core/ReceiptHelper.cs(7,19): warning CA1822: Member 'Make' does not access instance data and can be marked as static
+src/CityBike.Core/TripLogger.cs(10,23): warning CS8602: Dereference of a possibly null reference.
+src/CityBike.Core/TripLogger.cs(11,23): warning CA1305: The behavior of 'string.Format(string, object, object)' could vary based on the current user's locale settings. Replace this call in 'TripLogger.Describe(string, int)' with a call to 'string.Format(IFormatProvider, string, params object[])'.
+src/CityBike.Core/TripLogger.cs(15,16): warning CA1822: Member 'ParseSeconds' does not access instance data and can be marked as static
+src/CityBike.Core/TripLogger.cs(19,20): warning CA1305: The behavior of 'int.Parse(string)' could vary based on the current user's locale settings. Replace this call in 'TripLogger.ParseSeconds(string)' with a call to 'int.Parse(string, IFormatProvider)'.
+src/CityBike.Core/TripLogger.cs(21,9): warning CA1031: Modify 'ParseSeconds' to catch a more specific allowed exception type, or rethrow the exception
+src/CityBike.Core/TripLogger.cs(27,17): warning CA1822: Member 'Fail' does not access instance data and can be marked as static
+src/CityBike.Core/TripLogger.cs(29,15): warning CA2201: Exception type System.Exception is not sufficiently specific
+src/CityBike.Core/TripLogger.cs(5,19): warning CA1051: Do not declare visible instance fields
+src/CityBike.Core/TripLogger.cs(9,13): warning CS0219: The variable 'unused' is assigned but its value is never used
+src/CityBike.Core/TripLogger.cs(9,13): warning IDE0059: Unnecessary assignment of a value to 'unused'
+Varningar: 15
+
+=== src/CityBike.Api
+src/CityBike.Api/Program.cs(37,23): warning CA1861: Prefer 'static readonly' fields over constant array arguments if the called method is called repeatedly and is not mutating the passed array
+Varningar: 1
+
+=== tests/CityBike.Tests
+tests/CityBike.Tests/TripServiceTestBase.cs(10,32): warning CA1051: Do not declare visible instance fields
+tests/CityBike.Tests/TripServiceTestBase.cs(7,42): warning CA1051: Do not declare visible instance fields
+tests/CityBike.Tests/TripServiceTestBase.cs(8,41): warning CA1051: Do not declare visible instance fields
+tests/CityBike.Tests/TripServiceTestBase.cs(9,33): warning CA1051: Do not declare visible instance fields
+Varningar: 4
+
+=== tests/CityBike.Api.Tests
+Varningar: 0
+
+Totalt antal varningar: 20
