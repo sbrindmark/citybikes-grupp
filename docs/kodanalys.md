@@ -1,32 +1,30 @@
 # Statisk kodanalys
 
-## Syfte
-Att hitta kodkvalitetsproblem automatiskt vid varje bygge, innan koden granskas i en pull request.
+Syftet är att hitta kodkvalitetsproblem automatiskt vid varje bygge, innan koden granskas i en pull request.
 
-## Verktyg och inställningar
-- Microsofts inbyggda .NET-analysatorer (CA-regler) och kodstilsregler (IDE-regler).
-- `Directory.Build.props` i rotmappen slår på analysen för alla projekt med `AnalysisLevel` satt till `latest-recommended` och `EnforceCodeStyleInBuild` satt till `true`.
-- `.editorconfig` höjer CA1031, CA1051, CA2201 och IDE0059 till varningar och stänger av CA1707 för testprojekten.
+**Verktyg:** Microsofts inbyggda .NET-analysatorer (CA-regler) och kodstilsregler (IDE-regler).
 
-## Genomförande
-Analysen kördes på alla projekt med:
+**Inställningar:**
+- `Directory.Build.props` slår på analysen för alla projekt med `AnalysisLevel` = `latest-recommended` och `EnforceCodeStyleInBuild` = `true`.
+- `.editorconfig` höjer CA1031, CA1051, CA2201 och IDE0059 till varningar.
 
-    dotnet build --no-incremental src/CityBike.Core
-    dotnet test tests/CityBike.Tests
-    dotnet test tests/CityBike.Api.Tests
+**Körning:** `dotnet build --no-incremental <projekt>` för `src/CityBike.Core`, `src/CityBike.Api`, `tests/CityBike.Tests` och `tests/CityBike.Api.Tests`.
 
-## Resultat
+## Före
 
-| Projekt | Före | Efter |
-| --- | ---: | ---: |
-| CityBike.Core | 15 | 5 |
-| CityBike.Tests | 4 | 4 |
-| CityBike.Api | 1 | 1 |
-| Totalt | 20 | 10 |
+Fullständig utskrift: [`analys-fore.txt`](analys-fore.txt) (analysen påslagen, `TripLogger` ännu inte rättad).
 
-Alla tio varningar i `TripLogger` är åtgärdade. De tio som återstår är granskade och motiverade nedan. Samtliga 61 tester är gröna (56 i CityBike.Tests och 5 i CityBike.Api.Tests).
+| Projekt | Varningar |
+| --- | ---: |
+| CityBike.Core | 15 |
+| CityBike.Api | 1 |
+| CityBike.Tests | 4 |
+| CityBike.Api.Tests | 0 |
+| **Totalt** | **20** |
 
-## Åtgärdade fynd i TripLogger
+## Åtgärdade
+
+Alla tio varningar i `TripLogger` är åtgärdade.
 
 | Regel | Problem | Åtgärd |
 | --- | --- | --- |
@@ -37,17 +35,48 @@ Alla tio varningar i `TripLogger` är åtgärdade. De tio som återstår är gra
 | CA1305 | `int.Parse` berodde på datorns språkinställning | Ersatt med `int.TryParse` och `CultureInfo.InvariantCulture` |
 | CA1031 | `catch (Exception)` fångade alla fel | `int.TryParse` används, så inget undantag behöver fångas |
 | CA2201 | `throw new Exception(...)` var för allmänt | Ersatt med `InvalidOperationException` |
-| CA1822 | `ParseSeconds` och `Fail` använde inga instansdata | Metoderna gjordes `static` |
+| CA1822 (2 st) | `ParseSeconds` och `Fail` använde inga instansdata | Metoderna gjordes `static` |
 
-## Motiverade fynd som inte åtgärdats
+## Undertryckta
+
+| Regel | Var | Hur | Motivering |
+| --- | --- | --- | --- |
+| CA1707 | Testprojekten (`tests/**.cs`) | `.editorconfig`: `severity = none` | Understreck i testnamn (`Metod_Situation_Förväntat`) är xUnits namnkonvention och gör testnamnen läsbara. |
+
+Inga varningar är undertryckta i koden med `#pragma` eller `[SuppressMessage]`.
+
+## Efter
+
+Fullständig utskrift: [`analys-efter.txt`](analys-efter.txt) (nuvarande `main`).
+
+| Projekt | Varningar |
+| --- | ---: |
+| CityBike.Core | 5 |
+| CityBike.Api | 1 |
+| CityBike.Tests | 4 |
+| CityBike.Api.Tests | 0 |
+| **Totalt** | **10** |
+
+De tio kvarvarande varningarna är granskade och medvetet lämnade:
 
 | Regel | Fil | Motivering |
 | --- | --- | --- |
-| CA1822 | `PriceCalculator`, `AgeValidator`, `EmailValidator`, `ReceiptHelper` | Klasserna används som instanser, och `PriceCalculator` injiceras i `TripService` och i API:t via dependency injection. Statiska metoder skulle bryta den designen och alla anrop i koden och testerna. |
-| CA1847 | `ReceiptHelper` | Mikrooptimering utan påverkan på funktionen. `ReceiptHelper` ligger utanför den här uppgiften och lämnas oförändrad. |
-| CA1051 | `TripServiceTestBase` | Fälten `Trips`, `Payments`, `Clock` och `Service` är `protected` med avsikt, så att testklasserna som ärver basklassen kan styra och verifiera mockarna. Det är testkod och inte en del av systemets publika gränssnitt. |
-| CA1861 | `CityBike.Api/Program.cs` | Kundlistan i admin-endpointen är hårdkodad testdata. Endpointen anropas sällan, så att flytta arrayen till ett statiskt fält ger ingen märkbar vinst. |
-| CA1707 | Testprojekten | Avstängd i `.editorconfig`. Understreck i testnamn, som `Metod_Scenario_Förväntat`, är xUnits namnkonvention och gör testnamnen läsbara. |
+| CA1822 (4 st) | `PriceCalculator`, `AgeValidator`, `EmailValidator`, `ReceiptHelper` | Klasserna används som instanser, och `PriceCalculator` injiceras i `TripService` och i API:t via dependency injection. Statiska metoder skulle bryta den designen och alla anrop i koden och testerna. |
+| CA1847 | `ReceiptHelper` | Mikrooptimering utan påverkan på funktionen. `ReceiptHelper` ligger utanför uppgiften och lämnas oförändrad. |
+| CA1861 | `CityBike.Api/Program.cs` | Kundlistan i admin-endpointen är hårdkodad testdata. Att flytta arrayen till ett statiskt fält ger ingen märkbar vinst. |
+| CA1051 (4 st) | `TripServiceTestBase` | Fälten `Trips`, `Payments`, `Clock` och `Service` är `protected` med avsikt, så att testklasserna som ärver kan styra och verifiera mockarna. Det är testkod och inte en del av systemets publika gränssnitt. |
 
-## Slutsats
-Kodanalysen hittade tio problem i `TripLogger`, bland annat en möjlig krasch vid `null` och för breda undantag. Alla tio är åtgärdade. De tio varningar som återstår finns i andra delar av koden och är granskade och medvetet lämnade med motivering.
+## Beroenden
+
+Kontrollerat med `dotnet list <projekt> package --vulnerable --include-transitive` (resultat sist i [`analys-efter.txt`](analys-efter.txt)). **Inga kända sårbarheter** i något projekt, varken i direkta eller transitiva paket.
+
+| Paket | Version | Används i |
+| --- | --- | --- |
+| xunit | 2.9.3 | CityBike.Tests, CityBike.Api.Tests |
+| xunit.runner.visualstudio | 3.1.4 | CityBike.Tests, CityBike.Api.Tests |
+| Microsoft.NET.Test.Sdk | 17.14.1 | CityBike.Tests, CityBike.Api.Tests |
+| coverlet.collector | 6.0.4 | CityBike.Tests, CityBike.Api.Tests |
+| Moq | 4.21.0 | CityBike.Tests |
+| Microsoft.AspNetCore.Mvc.Testing | 10.0.0 | CityBike.Api.Tests |
+
+`CityBike.Core` och `CityBike.Api` har inga externa NuGet-paket utöver .NET 10.
